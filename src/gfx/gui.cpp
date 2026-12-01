@@ -118,7 +118,7 @@ void Brand(ImDrawList* dl, ImVec2 p) {
     const ImVec2 textSize = renderer::FontBig()->CalcTextSizeA(14.f, FLT_MAX, 0.f, "UV");
     dl->AddText(renderer::FontBig(), 14.f,
                 ImVec2((mark.x + markEnd.x - textSize.x) * 0.5f, (mark.y + markEnd.y - textSize.y) * 0.5f),
-                Alpha(theme::Acc(1.f), 1.f), "UV");
+                Alpha(theme::Acc(1.f), A()), "UV");
 
     dl->AddText(renderer::FontMedium(), 14.5f, ImVec2(p.x + 48.f, p.y + 2.f),
                 IM_COL32(240, 240, 248, (int)(250 * A())), "UniversalVisuals");
@@ -127,7 +127,7 @@ void Brand(ImDrawList* dl, ImVec2 p) {
     const char* version = "v1.0";
     const float vw = renderer::FontSmall()->CalcTextSizeA(9.f, FLT_MAX, 0.f, version).x;
     dl->AddText(renderer::FontSmall(), 9.f, ImVec2(p.x + 186.f - vw, p.y + 23.f),
-                Alpha(theme::Acc(1.f), 0.9f), version);
+                Alpha(theme::Acc(1.f), 0.9f * A()), version);
 }
 
 bool NavItem(ImDrawList* dl, ImVec2 wp, float y, int index) {
@@ -154,7 +154,7 @@ bool NavItem(ImDrawList* dl, ImVec2 wp, float y, int index) {
         dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), IM_COL32(255, 255, 255, (int)(9 * hover * A())), 9.f);
     }
 
-    const ImU32 iconColor = active ? Alpha(theme::Acc(1.f), 1.f)
+    const ImU32 iconColor = active ? Alpha(theme::Acc(1.f), A())
                                    : IM_COL32(160, 160, 178, (int)((200 + 40 * hover) * A()));
     Icon(dl, index, ImVec2(x + 22.f, y + h * 0.5f), iconColor);
 
@@ -441,7 +441,8 @@ void Draw(bool open, float anim) {
     ImGui::Begin("##uvmenu", nullptr,
                  ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
                      ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
-                     ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus);
+                     ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoFocusOnAppearing |
+                     ImGuiWindowFlags_NoNavFocus);
 
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const ImVec2 wp = ImGui::GetWindowPos();
@@ -503,7 +504,7 @@ void Draw(bool open, float anim) {
         std::snprintf(fps, sizeof fps, "%d fps", (int)std::lround(overlay::Fps()));
         const float fw = renderer::FontSmall()->CalcTextSizeA(10.f, FLT_MAX, 0.f, fps).x;
         dl->AddText(renderer::FontSmall(), 10.f, ImVec2(a.x + (b.x - a.x) - 12.f - fw, a.y + 48.f),
-                    Alpha(theme::Acc(1.f), 0.9f), fps);
+                    Alpha(theme::Acc(1.f), 0.9f * A()), fps);
     }
 
     dl->AddText(renderer::FontSmall(), 9.f, ImVec2(wp.x + 17.f, wb.y - 24.f),

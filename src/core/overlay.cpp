@@ -2,6 +2,7 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -83,7 +84,7 @@ void DrawToasts() {
 
         const ImVec2 textSize = renderer::Font()->CalcTextSizeA(13.f, FLT_MAX, width - 34.f, toast.text);
         const float h = 20.f + textSize.y;
-        const ImVec2 b(display.x - 22.f + (1.f - in) * 26.f, y - h);
+        const ImVec2 b(display.x - 22.f - width + (1.f - in) * 26.f, y - h);
         y -= h + 8.f;
 
         dl->AddRectFilled(ImVec2(b.x + 4.f, b.y + 6.f), ImVec2(b.x + width + 4.f, b.y + h + 6.f),
@@ -197,8 +198,6 @@ void Render() {
     renderer::PreFrame(g_dt);
 
     ImGuiIO& io = ImGui::GetIO();
-    const ImVec2 display = renderer::DisplaySize();
-    const float scale = renderer::Scale();
 
     if (g_menuOpen && GetForegroundWindow() != renderer::Window()) SetMenuOpen(false);
 
@@ -225,17 +224,27 @@ void Render() {
     g_inGame = bridge::Connected() || hook::CursorCaptured();
     g_showWorld = g_cfg.overlayEnabled && g_inGame;
 
-    // Mouse position comes from the WndProc virtual cursor: the game hides and
-    // clips the OS cursor while playing, raw input deltas keep us accurate.
-    ImVec2 cursor;
-    if (g_menuOpen && hook::VirtualCursor(cursor)) {
-        io.AddMousePosEvent(cursor.x / scale, cursor.y / scale);
+    // Mouse position comes from the WndProc virtual cursor, which also queues a
+    // position event before every button event (so clicks hit the right item).
+    // The Win32 backend additionally reports the OS cursor inside PreFrame; push
+    // the virtual position once more so it wins for hover and drag deltas too.
+    if (g_menuOpen) {
+        ImVec2 cursor;
+        const float scale = std::max(0.1f, renderer::Scale());
+        if (hook::VirtualCursor(cursor)) io.AddMousePosEvent(cursor.x / scale, cursor.y / scale);
     } else {
         io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
     }
     io.MouseDrawCursor = g_menuOpen && hook::CursorCaptured();
 
     ImGui::NewFrame();
+
+    // Popups (colour picker, reset prompt) must not outlive the menu: a stale
+    // popup keeps NavWindow on a popup window, and ImGui then blocks hover on
+    // every other window, including the HUD layer, until something else is
+    // clicked. Close them as soon as the menu starts fading out.
+    if (!g_menuOpen && ImGui::GetCurrentContext()->OpenPopupStack.Size > 0)
+        ImGui::ClosePopupToLevel(0, false);
 
     theme::Update(g_dt);
     bridge::Update(g_dt);
@@ -245,25 +254,18 @@ void Render() {
     visuals::DrawCosmetics(g_showWorld);
     gui::Draw(g_menuOpen, g_menuAnim);
 
+    // ImGui paints root windows in its internal list order. Keep the transparent
+    // full-screen HUD layer at the back so the menu, its popups (colour picker,
+    // reset prompt) and tooltips always stay above it, without touching focus or
+    // the active widget.
+    if (ImGuiWindow* hudLayer = ImGui::FindWindowByName("##hudlayer"))
+        ImGui::BringWindowToDisplayBack(hudLayer);
+
     for (ToastItem& toast : g_toasts) toast.age += g_dt;
     while (!g_toasts.empty() && g_toasts.front().age >= g_toasts.front().life) g_toasts.pop_front();
     DrawToasts();
 
-    {
-        static ULONGLONG lastLog = 0;
-        if (g_menuOpen && GetTickCount64() - lastLog > 1200) {
-            lastLog = GetTickCount64();
-            ImGuiContext& ctx = *ImGui::GetCurrentContext();
-            char order[256] = {};
-            for (ImGuiWindow* w : ctx.Windows)
-                std::snprintf(order + std::strlen(order), sizeof order - std::strlen(order), "%s|", w->Name);
-            Log("z-order: %s", order);
-        }
-    }
-
     renderer::EndFrame();
-
-    (void)display;
 }
 
 }  // namespace uv::overlay

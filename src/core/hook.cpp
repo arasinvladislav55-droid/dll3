@@ -59,6 +59,15 @@ void ClampCursor() {
     g_cursorY = Clamp(g_cursorY, 0.f, (float)(h - 1));
 }
 
+// The virtual cursor lives in client pixels. ImGui wants logical units
+// (pixels / uiScale), and the event must be queued *before* any mouse button
+// event so ImGui tests the click against the right position.
+void PushCursorEvent() {
+    if (!renderer::Ready()) return;
+    const float scale = std::max(0.1f, renderer::Scale());
+    ImGui::GetIO().AddMousePosEvent(g_cursorX / scale, g_cursorY / scale);
+}
+
 bool IsGameWindow(HWND hwnd) {
     if (!hwnd || !IsWindow(hwnd)) return false;
     char cls[64] = {};
@@ -86,6 +95,7 @@ void OpenMenu() {
     ClientSizePx(w, h);
     g_cursorX = w * 0.5f;
     g_cursorY = h * 0.5f;
+    PushCursorEvent();
     overlay::SetMenuOpen(true);
 }
 
@@ -139,8 +149,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         const bool repeat = (lp & (1 << 30)) != 0;
         const int vk = (int)wp;
         if (!repeat) {
-            Log("wndproc: key %d menu=%d fg=%d", vk, overlay::MenuOpen() ? 1 : 0,
-                GetForegroundWindow() == hwnd ? 1 : 0);
             if (IsMenuKey(vk)) {
                 if (overlay::MenuOpen()) {
                     CloseMenu();
@@ -201,6 +209,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 g_cursorX += (float)raw.data.mouse.lLastX;
                 g_cursorY += (float)raw.data.mouse.lLastY;
                 ClampCursor();
+                PushCursorEvent();
             }
             // Swallow raw input so the camera does not turn behind the menu.
             return DefWindowProcW(hwnd, msg, wp, lp);
@@ -210,6 +219,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 g_cursorX = (float)GET_X_LPARAM(lp);
                 g_cursorY = (float)GET_Y_LPARAM(lp);
                 ClampCursor();
+                PushCursorEvent();
             }
             return 0;
         case WM_LBUTTONDOWN:

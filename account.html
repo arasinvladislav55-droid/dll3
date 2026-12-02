@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="emerald">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аккаунт — Universal Client</title>
+<meta name="description" content="Регистрация и вход в аккаунт Universal Client. Один ник и пароль для сайта и лаунчера.">
+<meta name="theme-color" content="#06070b">
+<link rel="icon" href="assets/img/icon.png">
+<link rel="apple-touch-icon" href="assets/img/icon.png">
+<link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=13">
+<link rel="stylesheet" href="assets/css/account.css?v=7">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <div class="planet-mount" aria-hidden="true"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb--1"></div>
+  <div class="bg-orb bg-orb--2"></div>
+  <div class="bg-orb bg-orb--3"></div>
+  <div class="bg-beam"></div>
+  <div class="bg-noise"></div>
+</div>
+
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader__orb loader__orb--1" aria-hidden="true"></div>
+  <div class="loader__orb loader__orb--2" aria-hidden="true"></div>
+  <div class="loader__orb loader__orb--3" aria-hidden="true"></div>
+  <div class="loader__inner">
+    <img class="loader__logo" src="assets/img/icon.png" alt="" width="64" height="64">
+    <div class="loader__title">Universal<span>Client</span></div>
+    <div class="loader__ring" role="presentation"></div>
+    <div class="loader__bar"><i></i></div>
+    <div class="loader__meta">Loading world</div>
+  </div>
+</div>
+
+<header class="header" id="header">
+  <div class="wrap header__inner">
+    <a class="brand" href="index.html" aria-label="Universal Client">
+      <img class="brand__icon" src="assets/img/icon.png" alt="" width="36" height="36">
+      <span class="brand__text">Universal<span>Client</span></span>
+      <span class="brand__ver">v7.0.0</span>
+    </a>
+
+    <div class="header__actions">
+      <button class="lang" id="accLang" type="button" aria-label="Switch language">EN</button>
+      <a class="btn btn--ghost btn--sm" href="index.html">
+        <span data-i18n="acc.back">На главную</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="acc">
+  <div class="wrap acc__wrap">
+
+    <section class="acc__card" id="authCard">
+      <span class="eyebrow" data-i18n="acc.eyebrow">Аккаунт</span>
+      <h1 class="acc__title" data-i18n="acc.title">Один аккаунт для сайта и лаунчера</h1>
+      <p class="acc__lead" data-i18n="acc.lead">Зарегистрируйтесь здесь — и входите этим ником и паролем в лаунчере. Тариф и срок подписки подтянутся сами.</p>
+
+      <div class="acc__tabs" role="tablist" aria-label="Вход и регистрация">
+        <button class="acc__tab is-active" type="button" role="tab" aria-selected="true" data-tab="login" data-i18n="acc.tabLogin">Вход</button>
+        <button class="acc__tab" type="button" role="tab" aria-selected="false" data-tab="register" data-i18n="acc.tabRegister">Регистрация</button>
+      </div>
+
+      <form class="acc__form" id="authForm" novalidate>
+        <label class="acc__field">
+          <span data-i18n="acc.nickname">Ник в Minecraft</span>
+          <input id="nickname" name="nickname" type="text" maxlength="16" autocomplete="username"
+                 spellcheck="false" placeholder="Steve_2026" required>
+        </label>
+
+        <label class="acc__field">
+          <span data-i18n="acc.password">Пароль</span>
+          <input id="password" name="password" type="password" maxlength="128"
+                 autocomplete="current-password" placeholder="••••••••" required>
+        </label>
+
+        <label class="acc__field" id="repeatRow" hidden>
+          <span data-i18n="acc.repeat">Повторите пароль</span>
+          <input id="repeat" name="repeat" type="password" maxlength="128"
+                 autocomplete="new-password" placeholder="••••••••">
+        </label>
+
+        <p class="acc__msg" id="msg" role="status" aria-live="polite"></p>
+
+        <button class="btn btn--primary btn--block btn--lg" id="submit" type="submit">
+          <span id="submitText" data-i18n="acc.signIn">Войти</span>
+        </button>
+      </form>
+
+      <p class="acc__note" data-i18n="acc.note">Ник изменить нельзя: от него зависит UUID игрока, сохранённые миры и доступ на серверах.</p>
+    </section>
+
+    <section class="prof" id="profileCard" hidden>
+
+      <header class="pcard prof__hero">
+        <div class="acc__avatar" id="profileAvatar" aria-hidden="true">?</div>
+        <div class="prof__id">
+          <span class="eyebrow" data-i18n="acc.profileEyebrow">Профиль</span>
+          <div class="prof__nickrow">
+            <h1 class="prof__nick" id="profileNick">—</h1>
+            <span class="rank" id="rankBadge" hidden></span>
+          </div>
+          <p class="prof__meta">
+            <span class="acc__badge" id="planBadge">Free</span>
+            <span id="profileSince"></span>
+          </p>
+        </div>
+        <a class="btn btn--ghost" id="adminLink" href="admin.html" hidden data-i18n="prof.adminPanel">Админ-панель</a>
+        <button class="btn btn--ghost" id="logoutBtn" type="button" data-i18n="acc.logout">Выйти</button>
+      </header>
+
+      <div class="prof__grid">
+
+        <div class="prof__col">
+
+        <article class="pcard pcard--1">
+          <h2 class="pcard__title" data-i18n="prof.subTitle">Подписка</h2>
+          <p class="prof__plan" id="subPlan">Free</p>
+          <p class="prof__sub" id="subUntil"></p>
+          <div class="meter" id="subMeter" hidden><div class="meter__fill" id="subFill"></div></div>
+          <p class="prof__hint" id="subHint"></p>
+          <div class="hwidbox" id="hwidBox" hidden>
+            <span class="hwidbox__label" data-i18n="prof.hwidTitle">HWID подписки</span>
+            <div class="hwidbox__row">
+              <code class="hwidbox__value" id="subHwid">—</code>
+              <button class="btn btn--ghost btn--sm" id="subHwidCopy" type="button" data-i18n="prof.hwidCopy">Копировать</button>
+            </div>
+            <p class="hwidbox__hint" id="subHwidHint" data-i18n="prof.hwidHint"></p>
+          </div>
+          <a class="btn btn--primary" id="subCta" href="index.html#pricing" data-i18n="prof.ctaFree">Открыть Premium</a>
+          <div class="admin-self" id="adminSelf" hidden>
+            <div class="admin-self__row">
+              <select id="adminSelfPlan" aria-label="Срок подписки">
+                <option value="1m">1 месяц</option>
+                <option value="6m">6 месяцев</option>
+                <option value="12m">12 месяцев</option>
+              </select>
+              <button class="btn btn--primary" id="adminSelfGrant" type="button" data-i18n="prof.selfGrant">Выдать себе подписку</button>
+              <button class="btn btn--ghost" id="adminSelfRevoke" type="button" data-i18n="prof.selfRevoke">Отозвать</button>
+            </div>
+            <p class="acc__msg" id="adminSelfMsg" role="status" aria-live="polite"></p>
+          </div>
+        </article>
+
+        <article class="pcard pcard--4">
+          <h2 class="pcard__title" data-i18n="prof.secTitle">Безопасность</h2>
+          <form class="acc__form" id="pwForm" novalidate>
+            <label class="acc__field">
+              <span data-i18n="prof.pwCurrent">Текущий пароль</span>
+              <input id="pwCurrent" type="password" maxlength="128" autocomplete="current-password" placeholder="••••••••">
+            </label>
+            <label class="acc__field">
+              <span data-i18n="prof.pwNew">Новый пароль</span>
+              <input id="pwNew" type="password" maxlength="128" autocomplete="new-password" placeholder="••••••••">
+            </label>
+            <label class="acc__field">
+              <span data-i18n="acc.repeat">Повторите пароль</span>
+              <input id="pwRepeat" type="password" maxlength="128" autocomplete="new-password" placeholder="••••••••">
+            </label>
+            <p class="acc__msg" id="pwMsg" role="status" aria-live="polite"></p>
+            <button class="btn btn--ghost btn--block" id="pwSubmit" type="submit" data-i18n="prof.pwSave">Сменить пароль</button>
+          </form>
+          <button class="prof__danger" id="logoutAllBtn" type="button" data-i18n="prof.logoutAll">Выйти на всех устройствах</button>
+        </article>
+
+        </div>
+
+        <div class="prof__col">
+
+        <article class="pcard pcard--2">
+          <h2 class="pcard__title" data-i18n="prof.featTitle">Возможности</h2>
+          <ul class="feat" id="featList"></ul>
+        </article>
+
+        <article class="pcard pcard--3">
+          <h2 class="pcard__title" data-i18n="prof.infoTitle">Данные аккаунта</h2>
+          <dl class="info" id="infoList"></dl>
+        </article>
+
+        </div>
+
+        <article class="pcard prof__wide">
+          <h2 class="pcard__title" data-i18n="prof.startTitle">Как начать играть</h2>
+          <ol class="todo" id="todoList"></ol>
+        </article>
+
+      </div>
+    </section>
+
+    <ol class="acc__steps" id="regSteps">
+      <li>
+        <span class="acc__step-num">01</span>
+        <strong data-i18n="acc.step1t">Регистрация на сайте</strong>
+        <span data-i18n="acc.step1">Придумайте ник и пароль — аккаунт создаётся сразу.</span>
+      </li>
+      <li>
+        <span class="acc__step-num">02</span>
+        <strong data-i18n="acc.step2t">Вход в лаунчере</strong>
+        <span data-i18n="acc.step2">Тот же ник и пароль на экране входа в клиенте.</span>
+      </li>
+      <li>
+        <span class="acc__step-num">03</span>
+        <strong data-i18n="acc.step3t">Игра и подписка</strong>
+        <span data-i18n="acc.step3">Тариф, срок и функции подтягиваются с сервера.</span>
+      </li>
+    </ol>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div class="footer__brand">
+      <img src="assets/img/icon.png" alt="" width="40" height="40">
+      <div>
+        <strong>Universal Client</strong>
+        <span data-i18n="footer.tagline">Лаунчер Minecraft с характером</span>
+      </div>
+    </div>
+
+    <nav class="footer__nav" aria-label="Ссылки">
+      <a href="index.html#pricing" data-i18n="nav.pricing">Тарифы</a>
+      <a href="index.html#install" data-i18n="nav.install">Установка</a>
+      <a href="index.html#faq" data-i18n="nav.faq">FAQ</a>
+    </nav>
+
+    <p class="footer__legal" data-i18n="footer.legal">Не связан с Mojang Studios и Microsoft. Minecraft — торговая марка Mojang Studios.</p>
+    <p class="footer__copy">© 2026 Universal Client · v7.0.0</p>
+  </div>
+</footer>
+
+<script src="assets/js/app.js?v=8"></script>
+<script src="assets/js/account.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="assets/js/planet.js?v=13"></script>
+</body>
+</html>
